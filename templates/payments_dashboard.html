@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Payments - Accountant Dashboard</h2>
+
+<p><a href="{{ url_for('run_payments') }}" class="btn btn-primary">Create Payment Batch</a></p>
+
+<table class="table table-sm">
+  <thead><tr><th>Select</th><th>Inv ID</th><th>Vendor</th><th>SO/PO</th><th>Gross</th><th>TDS Rate</th><th>Stage</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for inv in invoices %}
+    <tr>
+      <td><input type="checkbox" form="batchForm" name="invoice_id" value="{{ inv.id }}"></td>
+      <td>{{ inv.id }}</td>
+      <td>{{ inv.order.vendor.vendor_name if inv.order and inv.order.vendor else 'N/A' }}</td>
+      <td>{{ inv.order.order_number if inv.order else '' }}</td>
+      <td>{{ inv.total_amount }}</td>
+      <td>{{ inv.tds_rate or inv.order.vendor.tds_category or 0 }}%</td>
+      <td>{{ inv.stage }}</td>
+      <td><a class="btn btn-sm btn-secondary" href="{{ url_for('view_invoice', inv_id=inv.id) }}">View</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,9 @@
+from ocr_utils import extract_text_from_image, extract_text_from_pdf
+
+# Test image
+print("IMAGE OCR:")
+print(extract_text_from_image("invoice_sample.jpg"))
+
+# Test PDF
+print("\nPDF OCR:")
+print(extract_text_from_pdf("invoice_sample.pdf"))

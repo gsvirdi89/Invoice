@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Payment Batch #{{ batch.id }} — {{ batch.status }}</h2>
+<p>Created by: {{ batch.created_by_user.full_name if batch.created_by_user else batch.created_by }}</p>
+
+<table class="table">
+<thead><tr><th>Invoice</th><th>Vendor</th><th>Gross</th><th>TDS</th><th>Net</th><th>Status</th></tr></thead>
+<tbody>
+  {% for p in batch.items %}
+  <tr>
+    <td>{{ p.vendor_invoice.id }}</td>
+    <td>{{ p.vendor_invoice.order.vendor.vendor_name if p.vendor_invoice and p.vendor_invoice.order else '' }}</td>
+    <td>{{ p.vendor_invoice.total_amount }}</td>
+    <td>{{ p.deductions }}</td>
+    <td>{{ p.amount }}</td>
+    <td>{{ p.status }}</td>
+  </tr>
+  {% endfor %}
+</tbody>
+</table>
+
+<a class="btn btn-secondary" href="{{ url_for('download_batch_csv', batch_id=batch.id) }}">Download CSV</a>
+<a class="btn btn-success" href="{{ url_for('mark_paid', batch_id=batch.id) }}">Mark Paid</a>
+{% endblock %}

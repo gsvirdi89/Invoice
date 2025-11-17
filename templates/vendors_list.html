@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Vendors</title>
+</head>
+<body>
+    <h2>Vendors</h2>
+    <a href="{{ url_for('create_vendor') }}">+ Add Vendor</a>
+    <table border="1" cellpadding="5">
+        <tr>
+            <th>ID</th>
+            <th>Vendor Name</th>
+            <th>Contact Person</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Address</th>
+        </tr>
+        {% for v in vendors %}
+        <tr>
+            <td>{{ v.vendor_id }}</td>
+            <td>{{ v.vendor_name }}</td>
+            <td>{{ v.contact_person }}</td>
+            <td>{{ v.email }}</td>
+            <td>{{ v.phone }}</td>
+            <td>{{ v.address }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-3">💰 Payment Run</h2>
+
+    <form method="POST">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Select</th>
+                    <th>Vendor</th>
+                    <th>Invoice No</th>
+                    <th>Gross</th>
+                    <th>TDS (%)</th>
+                    <th>TDS Amt</th>
+                    <th>Net Payable</th>
+                    <th>PO/SO No</th>
+                    <th>Bank A/c</th>
+                    <th>IFSC</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inv in invoices %}
+                {% set tds = (inv.total_amount * (inv.tds_rate or 0) / 100) | round(2) %}
+                {% set net = (inv.total_amount - tds) | round(2) %}
+                <tr>
+                    <td><input type="checkbox" name="invoice_ids" value="{{ inv.id }}"></td>
+                    <td>{{ inv.vendor.name if inv.vendor else "-" }}</td>
+                    <td>{{ inv.invoice_number }}</td>
+                    <td>{{ "%.2f"|format(inv.total_amount or 0) }}</td>
+                    <td>{{ inv.tds_rate or 0 }}</td>
+                    <td>{{ "%.2f"|format(tds) }}</td>
+                    <td>{{ "%.2f"|format(net) }}</td>
+                    <td>{{ inv.order.po_number if inv.order else "" }}</td>
+                    <td>{{ inv.vendor.bank_account if inv.vendor else "" }}</td>
+                    <td>{{ inv.vendor.ifsc_code if inv.vendor else "" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="mt-3">
+            <button type="submit" class="btn btn-primary">Create Payment Batch</button>
+            <a href="{{ url_for('download_payments_csv') }}" class="btn btn-success">Download CSV</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

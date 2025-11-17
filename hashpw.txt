@@ -1,0 +1,8 @@
+from app import db
+from models import User
+from werkzeug.security import generate_password_hash
+
+hashed_pw = generate_password_hash("admin123")
+user = User.query.filter_by(username="admin").first()
+user.password_hash = hashed_pw
+db.session.commit()

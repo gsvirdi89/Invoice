@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Client Invoice Details</h2>
+<p><strong>Invoice Number:</strong> {{ inv.invoice_number }}</p>
+<p><strong>Client:</strong> {{ inv.client.client_name }}</p>
+<p><strong>Invoice Value:</strong> {{ inv.invoice_value }}</p>
+<p><strong>Invoice Date:</strong> {{ inv.invoice_date }}</p>
+
+<h4>Linked Vendor Invoices</h4>
+<ul>
+  {% for link in inv.vendor_links %}
+    <li>{{ link.vendor_invoice.invoice_number }} (PO/SO: {{ link.vendor_invoice.po_so_number }})
+      <a href="{{ url_for('unlink_vendor_invoice', link_id=link.id) }}" class="btn btn-sm btn-danger">Delete</a>
+    </li>
+  {% endfor %}
+</ul>
+
+{% if inv.file_path %}
+<p><a href="{{ url_for('static', filename=inv.file_path) }}" target="_blank">Download Invoice Copy</a></p>
+{% endif %}
+
+<div class="mt-3">
+  <button class="btn btn-secondary" onclick="window.history.back()">Back</button>
+  <button class="btn btn-primary" onclick="window.print()">Print</button>
+</div>
+{% endblock %}

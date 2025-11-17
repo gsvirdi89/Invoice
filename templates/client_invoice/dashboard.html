@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Client Invoices Dashboard</h2>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Invoice Number</th>
+      <th>Client Name</th>
+      <th>Invoice Value</th>
+      <th>Invoice Date</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for inv in invoices %}
+    <tr>
+      <td>{{ inv.client_invoice_id }}</td>
+      <td>{{ inv.invoice_no }}</td>
+      <td>{{ inv.client.client_name if inv.client else '' }}</td>
+      <td>
+        {% if inv.total_amount is not none %}
+          ₹{{ '{:,.2f}'.format(inv.total_amount) }}
+        {% else %}
+          -
+        {% endif %}
+      </td>
+      <td>{{ inv.invoice_date.strftime('%Y-%m-%d') if inv.invoice_date else '' }}</td>
+      <td>
+        <a class="btn btn-sm btn-info" href="{{ url_for('view_client_invoice', inv_id=inv.client_invoice_id) }}">View</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

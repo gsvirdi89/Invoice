@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Vendor</title>
+</head>
+<body>
+    <h2>Add New Vendor</h2>
+    <form method="post">
+        <label>Vendor Name:</label><br>
+        <input type="text" name="vendor_name" required><br><br>
+
+        <label>PAN No:</label><br>
+        <input type="text" name="pan_no"><br><br>
+
+        <label>GST No:</label><br>
+        <input type="text" name="gst_no"><br><br>
+
+        <label>Bank Account No:</label><br>
+        <input type="text" name="bank_account_no"><br><br>
+
+        <label>IFSC Code:</label><br>
+        <input type="text" name="ifsc_code"><br><br>
+
+        <label>TDS Category:</label><br>
+        <select name="tds_category">
+            <option value="">Select</option>
+            <option value="1">1%</option>
+            <option value="2">2%</option>
+            <option value="10">10%</option>
+            <option value="20">20% (No PAN)</option>
+        </select><br><br>
+
+        <label>Contact Person:</label><br>
+        <input type="text" name="contact_person"><br><br>
+
+        <label>Email:</label><br>
+        <input type="email" name="email"><br><br>
+
+        <label>Phone:</label><br>
+        <input type="text" name="phone"><br><br>
+
+        <label>Address:</label><br>
+        <textarea name="address"></textarea><br><br>
+
+        <button type="submit">Save Vendor</button>
+    </form>
+    <br>
+    <a href="{{ url_for('vendors_list') }}">Back to Vendor List</a>
+</body>
+</html>

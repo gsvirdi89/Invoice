@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Budget Dashboard</h2>
+
+<ul class="nav nav-tabs">
+  <li class="nav-item">
+    <a class="nav-link active" data-bs-toggle="tab" href="#my_uploads">My Uploads</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" data-bs-toggle="tab" href="#budget_queue">Budget Approval</a>
+  </li>
+</ul>
+
+<div class="tab-content mt-3">
+  <div class="tab-pane fade show active" id="my_uploads">
+    {% include "invoice_list.html" with context %}
+    {% for inv in my_uploads %}
+      <p><a href="{{ url_for('view_invoice', inv_id=inv.id) }}">{{ inv.invoice_number or inv.id }}</a></p>
+    {% endfor %}
+  </div>
+  <div class="tab-pane fade" id="budget_queue">
+    {% for inv in budget_queue %}
+      <p><a href="{{ url_for('view_invoice', inv_id=inv.id) }}">{{ inv.invoice_number or inv.id }}</a></p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

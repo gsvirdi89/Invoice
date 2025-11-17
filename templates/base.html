@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>InvoiceApp</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="{{ url_for('dashboard') }}">InvoiceApp</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+
+      {% if current_user.is_authenticated %}
+      <!-- ✅ Show menus only if logged in -->
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('orders_list') }}">Orders</a>
+        </li>
+
+        <!-- Vendors Dropdown -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="vendorDropdown" role="button" data-bs-toggle="dropdown">
+            Vendors
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ url_for('vendors_list') }}">View Vendors</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('create_vendor') }}">Create Vendor</a></li>
+          </ul>
+        </li>
+
+        <!-- Clients Dropdown -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="clientDropdown" role="button" data-bs-toggle="dropdown">
+            Clients
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ url_for('clients_list') }}">View Clients</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('create_client') }}">Create Client</a></li>
+          </ul>
+        </li>
+
+        <!-- ✅ Invoices Dropdown (ALL USERS) -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="invoiceDropdown" role="button" data-bs-toggle="dropdown">
+            Invoices
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ url_for('upload_invoice') }}">Upload Invoice</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('dashboard_invoices') }}">Invoice Dashboard</a></li>
+          </ul>
+        </li>
+
+        <!-- 🔒 Users menu visible to Admins OR Accountants -->
+        {% if current_user.role and (current_user.role.role_name == "Admin" or current_user.role.role_name == "Accountant") %}
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('users_list') }}">Users</a>
+        </li>
+        {% endif %}
+        {% if current_user.role_id == 2 %}
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('run_payments') }}">💰 Payments</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('tds_register_list') }}">📑 TDS Register</a>
+        </li>
+        {% endif %}
+      </ul>
+        
+      <!-- Right-side user info -->
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <span class="navbar-text text-white me-3">Hi, {{ current_user.username }}</span>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+        </li>
+      </ul>
+      {% else %}
+      <!-- Guest: only Login -->
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('login') }}">Login</a>
+        </li>
+      </ul>
+      {% endif %}
+
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

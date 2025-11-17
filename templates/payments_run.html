@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Create Payment Batch</h2>
+
+<form method="post">
+  <div class="mb-3">
+    <label>Description</label>
+    <input name="description" class="form-control">
+  </div>
+
+  <h4>Invoices in Billing Stage</h4>
+  <div class="table-responsive" style="max-height:500px;overflow:auto;">
+    <table class="table table-sm table-bordered align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Select</th>
+          <th>SO/PO</th>
+          <th>Vendor</th>
+          <th>Invoice Date</th>
+          <th>Vendor Invoice No.</th>
+          <th>Invoice Amount (₹)</th>
+          <th>TDS Rate (%)</th>
+          <th>Amount to Pay (₹)</th>
+          <th>View Invoice</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inv in invoices %}
+        <tr>
+          <td>
+            <input class="form-check-input" type="checkbox" name="invoice_ids" value="{{ inv.id }}">
+          </td>
+          <td>{{ inv.order.order_number if inv.order else 'N/A' }}</td>
+          <td>{{ inv.order.vendor.vendor_name if inv.order and inv.order.vendor else 'N/A' }}</td>
+          <td>{{ inv.invoice_date }}</td>
+          <td>{{ inv.invoice_number or inv.id }}</td>
+          <td class="invoice-amount" data-inv-id="{{ inv.id }}">{{ "%.2f"|format(inv.total_amount) }}</td>
+          <td>
+            <input type="number" name="tds_rate_{{ inv.id }}" class="form-control form-control-sm tds-input"
+                   value="{{ inv.tds_rate or 10 }}" min="0" max="100" step="0.1"
+                   data-inv-id="{{ inv.id }}">
+          </td>
+          <td class="net-amount" id="net-{{ inv.id }}">
+            {% set tds = ((inv.tds_rate or 10) / 100) * inv.total_amount %}
+            {{ "%.2f"|format(inv.total_amount - tds) }}
+          </td>
+          <td><a href="{{ url_for('view_invoice', inv_id=inv.id) }}" class="btn btn-primary btn-sm">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <button class="btn btn-primary mt-3">Mark as Paid & Export CSV</button>
+</form>
+
+<script>
+// Auto-update Amount to Pay when TDS changes
+document.querySelectorAll(".tds-input").forEach(input => {
+  input.addEventListener("input", function() {
+    const invId = this.dataset.invId;
+    const tdsRate = parseFloat(this.value) || 0;
+    const amountCell = document.querySelector(`.invoice-amount[data-inv-id="${invId}"]`);
+    const netCell = document.getElementById(`net-${invId}`);
+
+    const invoiceAmount = parseFloat(amountCell.textContent) || 0;
+    const tdsAmount = (tdsRate / 100) * invoiceAmount;
+    const netAmount = invoiceAmount - tdsAmount;
+
+    netCell.textContent = netAmount.toFixed(2);
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Create Client Invoice</h2>
+<form method="post" enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">{{ form.invoice_no.label }} {{ form.invoice_no(class="form-control") }}</div>
+    <div class="mb-3">
+        {{ form.client.label }} {{ form.client(class="form-select", id="client-select") }}
+    </div>
+    <div class="mb-3">{{ form.invoice_date.label }} {{ form.invoice_date(class="form-control") }}</div>
+    <div class="mb-3">{{ form.invoice_value.label }} {{ form.invoice_value(class="form-control") }}</div>
+
+    <!-- Vendor invoices dropdown -->
+    <div class="mb-3">
+        {{ form.vendor_invoices.label }}
+        <select name="vendor_invoices" id="vendor-invoices" class="form-select" multiple></select>
+    </div>
+
+    <div class="mb-3">{{ form.invoice_copy.label }} {{ form.invoice_copy(class="form-control") }}</div>
+    {{ form.submit(class="btn btn-primary") }}
+</form>
+
+<script>
+document.getElementById("client-select").addEventListener("change", function() {
+    const clientId = this.value;
+    const vendorSelect = document.getElementById("vendor-invoices");
+    vendorSelect.innerHTML = "<option>Loading...</option>";
+
+    fetch(`/api/vendor_invoices/${clientId}`)
+        .then(res => res.json())
+        .then(data => {
+            vendorSelect.innerHTML = "";
+            data.forEach(inv => {
+                const option = document.createElement("option");
+                option.value = inv.id;
+                option.textContent = inv.text;
+                vendorSelect.appendChild(option);
+            });
+        });
+});
+</script>
+{% endblock %}

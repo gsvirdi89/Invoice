@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Create New Order</h2>
+  <form method="POST" action="/create_order">
+    
+    <!-- Order Selection -->
+    <div class="mb-3">
+      <label for="orderSelection" class="form-label">Order Selection</label>
+      <select id="orderSelection" name="order_selection" class="form-select" required>
+      <option value="">-- Select --</option>
+      <option value="purchase">Purchase Order</option>
+      <option value="service">Service Order</option>
+    </select>
+    </div>
+
+    <!-- Order Category (enum) -->
+      <select id="orderCategory" name="order_category" class="form-select" required>
+        <option value="">-- Select Category --</option>
+        <option value="Admin Expense">Admin Expense</option>
+        <option value="Consulting Fees">Consulting Fees</option>
+        <option value="Courier Charges">Courier Charges</option>
+        <option value="Events">Events</option>
+        <option value="Travel Expense">Travel Expense</option>
+        <option value="Travel Voucher">Travel Voucher</option>
+        <option value="Stationery">Stationery</option>
+      </select>
+
+    <!-- Order Type -->
+    <div class="mb-3">
+      <label for="orderType" class="form-label">Order Type</label>
+      <select id="orderType" name="order_type" class="form-select" required>
+        <option value="">-- Select Order Type --</option>
+        <option value="Admin Expense">Admin Expense</option>
+        <option value="Consulting Fees">Consulting Fees</option>
+        <option value="Courier Charges">Courier Charges</option>
+        <option value="Events">Events</option>
+        <option value="Travel Expense">Travel Expense</option>
+        <option value="Travel Voucher">Travel Voucher</option>
+        <option value="Stationery">Stationery</option>
+      </select>
+    </div>
+
+    <!-- Order Date -->
+    <div class="mb-3">
+      <label for="orderDate" class="form-label">Order Date</label>
+      <input type="date" id="orderDate" name="order_date" class="form-control" required>
+    </div>
+
+    <!-- Vendor Name -->
+    <div class="mb-3">
+    <label for="vendor_id" class="form-label">Vendor Name</label>
+    <select class="form-select" id="vendor_id" name="vendor_id" required>
+        <option value="">-- Select Vendor --</option>
+        {% for vendor in vendors %}
+            <option value="{{ vendor.vendor_id }}">{{ vendor.vendor_name }}</option>
+        {% endfor %}
+    </select>
+    </div>
+
+    <!-- Client Name -->
+    <div class="mb-3">
+    <label for="client_id" class="form-label">Client Name</label>
+    <select class="form-select" id="client_id" name="client_id" required>
+        <option value="">-- Select Client --</option>
+        {% for client in clients %}
+            <option value="{{ client.client_id }}">{{ client.client_name }}</option>
+        {% endfor %}
+    </select>
+    </div>
+
+    <!-- Order Value -->
+    <div class="mb-3">
+      <label for="orderValue" class="form-label">Order Value</label>
+      <input type="number" id="orderValue" name="order_value" class="form-control" required>
+    </div>
+
+    <!-- Expected Delivery Date -->
+    <div class="mb-3">
+      <label for="expectedDate" class="form-label">Expected Delivery Date</label>
+      <input type="date" id="expectedDate" name="expected_delivery_date" class="form-control" required>
+    </div>
+
+    <!-- Order By -->
+    <div class="mb-3">
+      <label for="orderBy" class="form-label">Order By</label>
+      <select id="orderBy" name="order_by" class="form-select" required>
+        <option value="">-- Select User --</option>
+        {% for user in users %}
+          <option value="{{ user.id }}">{{ user.username }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Approved By -->
+    <div class="mb-3">
+      <label for="approvedBy" class="form-label">Approved By</label>
+      <select id="approvedBy" name="approved_by" class="form-select" required>
+        <option value="">-- Select User --</option>
+        {% for user in users %}
+          <option value="{{ user.id }}">{{ user.username }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Ship To Address -->
+    <div class="mb-3">
+      <label for="shipTo" class="form-label">Ship To Address</label>
+      <textarea id="shipTo" name="ship_to" class="form-control" rows="3" required></textarea>
+    </div>
+
+    <!-- Service Description (only for Service Order) -->
+    <div class="mb-3 d-none" id="serviceDescriptionBox">
+      <label for="serviceDescription" class="form-label">Service Description</label>
+      <textarea id="serviceDescription" name="service_description" class="form-control"></textarea>
+    </div>
+
+    <!-- Purchase Order Items Table -->
+    <div id="purchaseItemsBox" class="d-none mt-4">
+      <h4>Purchase Order Items</h4>
+      <table class="table table-bordered" id="itemsTable">
+        <thead>
+          <tr>
+            <th>Item Description</th>
+            <th>Item Name</th>
+            <th>Quoted Unit Rate</th>
+            <th>Quantity</th>
+            <th>Date of Order</th>
+            <th>Date of Delivery</th>
+            <th>Total Amount</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+      <button type="button" class="btn btn-sm btn-success" onclick="addItemRow()">+ Add Item</button>
+    </div>
+
+    <!-- Submit -->
+    <div class="mt-4">
+      <button type="submit" class="btn btn-primary">Create Order</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  const orderSelection = document.getElementById("orderSelection");
+  const serviceBox = document.getElementById("serviceDescriptionBox");
+  const purchaseBox = document.getElementById("purchaseItemsBox");
+  const itemsBody = document.getElementById("itemsBody");
+
+  orderSelection.addEventListener("change", function () {
+    if (this.value === "purchase") {
+      purchaseBox.classList.remove("d-none");
+      serviceBox.classList.add("d-none");
+    } else if (this.value === "service") {
+      purchaseBox.classList.add("d-none");
+      serviceBox.classList.remove("d-none");
+    } else {
+      purchaseBox.classList.add("d-none");
+      serviceBox.classList.add("d-none");
+    }
+  });
+
+  function addItemRow() {
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+      <td><input type="text" name="item_description[]" class="form-control" required></td>
+      <td><input type="text" name="item_name[]" class="form-control" required></td>
+      <td><input type="number" name="unit_rate[]" class="form-control" step="0.01" required></td>
+      <td><input type="number" name="quantity[]" class="form-control" min="1" required></td>
+      <td><input type="date" name="item_order_date[]" class="form-control" required></td>
+      <td><input type="date" name="item_delivery_date[]" class="form-control" required></td>
+      <td><input type="number" name="total_amount[]" class="form-control" readonly></td>
+      <td><button type="button" class="btn btn-danger btn-sm" onclick="this.closest('tr').remove()">X</button></td>
+    `;
+
+    const qtyInput = row.querySelector("[name='quantity[]']");
+    const rateInput = row.querySelector("[name='unit_rate[]']");
+    const totalInput = row.querySelector("[name='total_amount[]']");
+
+    function calcTotal() {
+      const qty = parseFloat(qtyInput.value) || 0;
+      const rate = parseFloat(rateInput.value) || 0;
+      totalInput.value = (qty * rate).toFixed(2);
+    }
+
+    qtyInput.addEventListener("input", calcTotal);
+    rateInput.addEventListener("input", calcTotal);
+
+    itemsBody.appendChild(row);
+  }
+</script>
+{% endblock %}

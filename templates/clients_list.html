@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clients</title>
+</head>
+<body>
+    <h2>Clients</h2>
+    <a href="{{ url_for('create_client') }}">+ Add Client</a>
+    <table border="1" cellpadding="5">
+        <tr>
+            <th>ID</th>
+            <th>Client Name</th>
+            <th>Contact Person</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Address</th>
+        </tr>
+        {% for c in clients %}
+        <tr>
+            <td>{{ c.client_id }}</td>
+            <td>{{ c.client_name }}</td>
+            <td>{{ c.contact_person }}</td>
+            <td>{{ c.email }}</td>
+            <td>{{ c.phone }}</td>
+            <td>{{ c.address }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Create Order & Upload Invoice</h2>
+  <form method="POST" enctype="multipart/form-data">
+
+    <!-- Order Selection -->
+    <div class="mb-3">
+      <label for="orderSelection" class="form-label">Order Selection</label>
+      <select id="orderSelection" name="order_selection" class="form-select" required>
+        <option value="">-- Select --</option>
+        <option value="purchase">Purchase Order</option>
+        <option value="service">Service Order</option>
+      </select>
+    </div>
+
+    <!-- Order Type -->
+    <div class="mb-3">
+      <label for="orderType" class="form-label">Order Type</label>
+      <select id="orderType" name="order_type" class="form-select" required>
+        <option value="">-- Select Order Type --</option>
+        <option value="Admin Expense">Admin Expense</option>
+        <option value="Consulting Fees">Consulting Fees</option>
+        <option value="Courier Charges">Courier Charges</option>
+        <option value="Events">Events</option>
+        <option value="Travel Expense">Travel Expense</option>
+        <option value="Travel Voucher">Travel Voucher</option>
+        <option value="Stationery">Stationery</option>
+      </select>
+    </div>
+
+    <!-- Order Date -->
+    <div class="mb-3">
+      <label for="orderDate" class="form-label">Invoice Date</label>
+      <input type="date" id="orderDate" name="order_date" class="form-control" required max="{{ current_date|default('') }}">
+    </div>
+
+    <!-- Invoice Number -->
+    <div class="mb-3">
+      <label for="invoiceNo" class="form-label">Invoice No.</label>
+      <input type="text" id="invoiceNo" name="invoice_no" class="form-control" required>
+    </div>
+    <!-- Invoice Value -->
+    <div class="mb-3">
+      <label for="invoiceValue" class="form-label">Invoice Value</label>
+      <input type="number" step="0.01" id="invoiceValue" name="invoice_value" class="form-control" required>
+    </div>
+    <!-- Vendor Name -->
+    <div class="mb-3">
+      <label for="vendor_id" class="form-label">Vendor Name</label>
+      <select class="form-select" id="vendor_id" name="vendor_id" required>
+        <option value="">-- Select Vendor --</option>
+        {% for vendor in vendors %}
+          <option value="{{ vendor.vendor_id }}">{{ vendor.vendor_name }}</option>
+        {% endfor %}
+        <option value="__create__">➕ Create New Vendor</option>
+      </select>
+    </div>
+
+    <!-- Client Name -->
+    <div class="mb-3">
+      <label for="client_id" class="form-label">Client Name</label>
+      <select class="form-select" id="client_id" name="client_id" required>
+        <option value="">-- Select Client --</option>
+        {% for client in clients %}
+          <option value="{{ client.client_id }}">{{ client.client_name }}</option>
+        {% endfor %}
+        <option value="__create__">➕ Create New Client</option>
+      </select>
+    </div>
+    <!-- Expected Delivery Date -->
+    <div class="mb-3">
+      <label for="expectedDelivery" class="form-label">Expected / Delivery Date</label>
+      <input type="date" id="expectedDelivery" name="expected_delivery" class="form-control">
+    </div>
+    <!-- Ship To Address -->
+    <div class="mb-3">
+      <label class="form-label">Ship To</label><br>
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="ship_to" value="SSA Office" id="ship1">
+        <label class="form-check-label" for="ship1">SSA Office</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="ship_to" value="SSA Office Mumbai" id="ship2">
+        <label class="form-check-label" for="ship2">SSA Office Mumbai</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="ship_to" value="On Site Project" id="ship3">
+        <label class="form-check-label" for="ship3">On Site Project</label>
+      </div>
+    </div>
+
+    <!-- Upload Invoice -->
+    <div class="mb-3">
+      <label for="file" class="form-label">Upload Invoice (PDF/JPG/PNG)</label>
+      <input class="form-control" type="file" id="file" name="file" required>
+    </div>
+
+    <label><input type="checkbox" name="is_recurring" value="1"> Recurring invoice (skip Activity/Budget)</label>
+
+    <div class="mt-4">
+      <button class="btn btn-primary" type="submit">Create Order & Upload Invoice</button>
+    </div>
+  </form>
+</div>
+<!-- Vendor Modal -->
+<div class="modal fade" id="vendorModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="vendorForm">
+        <div class="modal-header">
+          <h5 class="modal-title">Create New Vendor</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input name="vendor_name" class="form-control mb-2" placeholder="Vendor Name" required>
+          <input name="contact_person" class="form-control mb-2" placeholder="Contact Person">
+          <input name="email" class="form-control mb-2" placeholder="Email">
+          <input name="phone" class="form-control mb-2" placeholder="Phone">
+          <textarea name="address" class="form-control mb-2" placeholder="Address"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" type="submit">Save Vendor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Client Modal -->
+<div class="modal fade" id="clientModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="clientForm">
+        <div class="modal-header">
+          <h5 class="modal-title">Create New Client</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input name="client_name" class="form-control mb-2" placeholder="Client Name" required>
+          <input name="contact_person" class="form-control mb-2" placeholder="Contact Person">
+          <input name="email" class="form-control mb-2" placeholder="Email">
+          <input name="phone" class="form-control mb-2" placeholder="Phone">
+          <textarea name="address" class="form-control mb-2" placeholder="Address"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" type="submit">Save Client</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // open vendor modal
+  document.getElementById('vendor_id').addEventListener('change', function() {
+    if (this.value === '__create__') {
+      this.value = ''; // reset
+      new bootstrap.Modal(document.getElementById('vendorModal')).show();
+    }
+  });
+
+  // open client modal
+  document.getElementById('client_id').addEventListener('change', function() {
+    if (this.value === '__create__') {
+      this.value = '';
+      new bootstrap.Modal(document.getElementById('clientModal')).show();
+    }
+  });
+
+  // AJAX submit vendor
+  document.getElementById('vendorForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    fetch('{{ url_for("create_vendor_ajax") }}', {
+      method: 'POST',
+      body: new FormData(this)
+    }).then(r => r.json()).then(data => {
+      let sel = document.getElementById('vendor_id');
+      let opt = new Option(data.name, data.id, true, true);
+      sel.add(opt);
+      bootstrap.Modal.getInstance(document.getElementById('vendorModal')).hide();
+    });
+  });
+
+  // AJAX submit client
+  document.getElementById('clientForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    fetch('{{ url_for("create_client_ajax") }}', {
+      method: 'POST',
+      body: new FormData(this)
+    }).then(r => r.json()).then(data => {
+      let sel = document.getElementById('client_id');
+      let opt = new Option(data.name, data.id, true, true);
+      sel.add(opt);
+      bootstrap.Modal.getInstance(document.getElementById('clientModal')).hide();
+    });
+  });
+});
+</script>
+{% endblock %}

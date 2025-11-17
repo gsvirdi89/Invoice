@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Client</title>
+</head>
+<body>
+    <h2>Add New Client</h2>
+    <form method="post">
+        <label>Client Name:</label><br>
+        <input type="text" name="client_name" required><br><br>
+
+        <label>Contact Person:</label><br>
+        <input type="text" name="contact_person"><br><br>
+
+        <label>Email:</label><br>
+        <input type="email" name="email"><br><br>
+
+        <label>Phone:</label><br>
+        <input type="text" name="phone"><br><br>
+
+        <label>Address:</label><br>
+        <textarea name="address"></textarea><br><br>
+
+        <button type="submit">Save Client</button>
+    </form>
+    <br>
+    <a href="{{ url_for('clients_list') }}">Back to Client List</a>
+</body>
+</html>

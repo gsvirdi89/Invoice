@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>TDS Register</h2>
+<table class="table">
+<thead><tr><th>Vendor</th><th>Invoice</th><th>TDS</th><th>Challan</th><th>Date</th><th>Deposited</th><th>Action</th></tr></thead>
+<tbody>
+  {% for e in entries %}
+  <tr>
+    <td>{{ e.vendor.vendor_name }}</td>
+    <td>{{ e.invoice_id }}</td>
+    <td>{{ e.tds_amount }}</td>
+    <td>{{ e.challan_no or '' }}</td>
+    <td>{{ e.challan_date or '' }}</td>
+    <td>{{ e.deposited }}</td>
+    <td>
+      {% if not e.deposited %}
+      <form method="post" action="{{ url_for('tds_deposit', tds_id=e.tds_id) }}">
+        <input name="challan_no" placeholder="Challan No" required>
+        <input name="challan_date" type="date" required>
+        <button class="btn btn-sm btn-primary">Mark Deposited</button>
+      </form>
+      {% else %}
+      <a href="{{ url_for('generate_form16a', vendor_id=e.vendor.vendor_id) }}" class="btn btn-sm btn-secondary">Form 16A</a>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</tbody>
+</table>
+{% endblock %}

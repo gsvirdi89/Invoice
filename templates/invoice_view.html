@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+      <h4 class="mb-0">
+        Invoice #{{ inv.invoice_number or inv.id }}
+      </h4>
+    </div>
+    <div class="card-body">
+
+      <!-- Invoice Details -->
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <p><strong>Order Number (SO/PO):</strong>
+            {{ inv.order.order_number if inv.order else 'N/A' }}
+          </p>
+          <p><strong>Vendor Name:</strong>
+            {{ inv.order.vendor.vendor_name if inv.order and inv.order.vendor else 'N/A' }}
+          </p>
+          <p><strong>Client Name:</strong>
+            {{ inv.order.client.client_name if inv.order and inv.order.client else 'N/A' }}
+          </p>
+        </div>
+        <div class="col-md-6">
+          <p><strong>Invoice Date:</strong> {{ inv.order.order_date.strftime("%Y-%m-%d") if inv.order and inv.order.order_date else "N/A" }}</p>
+          <p><strong>Invoice Upload Date:</strong> {{ inv.created_at or inv.upload_date }}</p>
+          <p><strong>Invoice Amount:</strong> ₹{{ inv.total_amount }}</p>
+          <p><strong>Current Stage:</strong> {{ inv.stage }}</p>
+        </div>
+      </div>
+      <div class="row mb-3">
+      <div class="col-md-6">
+        <p><strong>Expected Delivery:</strong>
+          {{ inv.order.expected_delivery.strftime("%Y-%m-%d") if inv.order.expected_delivery else "Not specified" }}
+        </p>
+      </div>
+      <div class="col-md-6">
+        <p><strong>Ship To:</strong>
+          {% if inv.order.ship_to %}
+            {% for s in inv.order.ship_to.split(",") %}
+              <span class="badge bg-info text-dark">{{ s.strip() }}</span>
+            {% endfor %}
+          {% else %}
+            N/A
+          {% endif %}
+        </p>
+      </div>
+    </div>
+      <!-- Original File -->
+      <div class="mb-3">
+        <p><strong>GST from OCR:</strong> {{ inv.vendor_gst or 'Not found' }}</p>
+        <a class="btn btn-outline-secondary btn-sm" 
+           href="{{ url_for('invoice.serve_invoice_file', file_id=inv.invoice_file.id) }}"
+           target="_blank">Open Original File</a>
+      </div>
+
+      <!-- Stage History -->
+      {% if inv.stage_history %}
+      <div class="mb-3">
+        <h5 class="mt-4">Stage History</h5>
+          <div class="list-group mb-3">
+            {% for h in inv.stage_history|sort(attribute='changed_at') %}
+            <div class="list-group-item">
+              <div class="d-flex justify-content-between">
+                <strong>{{ h.stage }}</strong>
+                <small>{{ h.changed_at.strftime("%Y-%m-%d %H:%M") }}</small>
+              </div>
+              <p class="mb-1">{{ h.comment }}</p>
+              <small>Approved by {{ h.changed_by.username }}</small>
+            </div>
+            {% else %}
+            <div class="list-group-item">No stage history yet.</div>
+            {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Support Documents (AJAX modal trigger) -->
+      {% if inv.support_files %}
+      <div class="mb-3">
+        <h5>Support Documents</h5>
+        <button class="btn btn-outline-primary btn-sm" 
+                data-bs-toggle="modal" 
+                data-bs-target="#supportDocsModal"
+                onclick="loadSupportDocs({{ inv.id }})">
+          📎 View Support Documents
+        </button>
+      </div>
+      {% endif %}
+
+      <!-- Item Description -->
+      <h5 class="mt-4">Item Description</h5>
+      <div class="table-responsive">
+        <table class="table table-bordered table-sm">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for it in items %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ it.line }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Comment + Stage Update -->
+      {% if inv.stage != 'Paid' %}
+      <hr>
+      <h5>Comment</h5>
+      <form id="stageForm" method="post" action="{{ url_for('set_stage', inv_id=inv.id) }}">
+        <textarea class="form-control mb-2" id="commentBox" name="comment" placeholder="Write a comment..." required></textarea>
+        {% if current_user.role.role_id == 1 %}
+          <button class="btn btn-primary stage-btn" name="stage" value="Budget">Send to Budget</button>
+        {% else %}
+          <button class="btn btn-primary stage-btn" name="stage" value="Activity">Send to Activity</button>
+          <button class="btn btn-primary stage-btn" name="stage" value="Budget">Send to Budget</button>
+          <button class="btn btn-primary stage-btn" name="stage" value="Billing">Send to Billing</button>
+        {% endif %}
+      </form>
+
+      <!-- Upload Support Docs -->
+      <h5 class="mt-3">Upload Support Documents</h5>
+      <form method="post" action="{{ url_for('upload_support', inv_id=inv.id) }}" enctype="multipart/form-data">
+        <input class="form-control mb-2" type="file" name="support_files" multiple required>
+        <button class="btn btn-secondary" type="submit">Upload</button>
+      </form>
+      {% else %}
+        <div class="alert alert-success mt-3">
+          ✅ Invoice is already marked as <strong>Paid</strong>. No further changes allowed.
+        </div>
+      {% endif %}
+
+      <!-- Stage Change History Table -->
+      <h4 class="mt-4">Stage Change History</h4>
+      <table class="table table-sm table-bordered">
+        <thead>
+          <tr>
+            <th>Stage</th>
+            <th>Comment</th>
+            <th>Changed By</th>
+            <th>Changed At</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in inv.stage_history %}
+          <tr>
+            <td>{{ h.stage }}</td>
+            <td>{{ h.comment }}</td>
+            <td>{{ h.changed_by.full_name or h.changed_by.username }}</td>
+            <td>{{ h.changed_at.strftime("%Y-%m-%d %H:%M") }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <!-- Delete + Print + Back -->
+      {% if current_user.is_accountant %}
+      <form method="post" action="{{ url_for('invoice.delete_invoice', inv_id=inv.id) }}"
+            onsubmit="return confirm('Delete?');" class="mt-3">
+        <button class="btn btn-danger">Delete Invoice</button>
+      </form>
+      {% endif %}
+
+      <div class="mt-3 d-flex gap-2">
+        <button class="btn btn-outline-primary" onclick="window.print()">🖨️ Print</button>
+        <a href="{{ url_for('dashboard_invoices') }}" class="btn btn-outline-secondary">⬅️ Back to Dashboard</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Support Docs -->
+<div class="modal fade" id="supportDocsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Support Documents</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="supportDocsContent">
+        Loading...
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function loadSupportDocs(invId) {
+  fetch(`/invoice/${invId}/support_files`)
+    .then(res => res.text())
+    .then(html => {
+      document.getElementById("supportDocsContent").innerHTML = html;
+    });
+}
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("stageForm");
+  const commentBox = document.getElementById("commentBox");
+
+  form.addEventListener("submit", (e) => {
+    if (!commentBox.value.trim()) {
+      e.preventDefault();
+      alert("⚠️ Please enter a comment before changing stage.");
+      commentBox.focus();
+    }
+  });
+});
+</script>
+{% endblock %}
